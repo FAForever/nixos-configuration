@@ -4,7 +4,7 @@
   imports =
     [
       ../../common/configuration.nix
-      ../../secrets/users-prod.nix
+      ../../secrets/fafprod1.nix
       ./hardware-configuration.nix
     ];
 
@@ -34,21 +34,6 @@
     hostId = "4e98920a"; # 8 char id used by zfs
   };
 
-  systemd.network = {
-    wait-online.anyInterface = true;
-    networks."enp35s0".extraConfig = ''
-      [Match]
-      Name = enp35s0
-
-      [Network]
-      Address = 2a01:4f8:10a:4559::1/64
-      Gateway = fe80::1
-
-      Address = 116.202.155.226/26
-      Gateway = 116.202.155.193
-    '';
-  };
-
   services = {
     udev.extraRules = ''
       ACTION=="add|change", KERNEL=="nvme[0-1]n[0-1]", ATTR{queue/scheduler}="none"
@@ -63,12 +48,7 @@
     coturn = {
       enable = false;
       realm = "faforever.com";
-      listening-ips = [
-        "116.202.155.226"
-      ];
       lt-cred-mech = true;
-      #use-auth-secret = true;
-      static-auth-secret = "banana";
       extraConfig = ''
         min-port=10000
         max-port=20000 

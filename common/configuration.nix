@@ -2,7 +2,7 @@
 
 {
 
-  boot = {    
+  boot = {
     # ZFS Support
     # So it works on native dedicated boot AND the vm rescue system, we
     # tell it to search partition labels instead of the usual IDs
@@ -19,7 +19,7 @@
     kernel.sysctl = {
       "net.core.rmem_max" = 4194304;
       "net.core.wmem_max" = 1048576;
-      "net.core.netdev_budget" = 600;      
+      "net.core.netdev_budget" = 600;
 
       # These were revealed to me in a dream (chatgpt)
       "net.ipv4.conf.all.accept_redirects" = 0;
@@ -38,7 +38,7 @@
     ];
 
     #kernelPackages = config.boot.zfs.package.latestCompatibleLinuxPackages; # Use latest kernel
-    kernelPackages = pkgs.linuxPackages_6_12;
+    kernelPackages = pkgs.linuxPackages_6_18;
 
     initrd = {
       # Virtual rescue system boots over fake SATA controllers
@@ -50,9 +50,6 @@
         enable = true;
         ssh = {
           enable = true;
-          authorizedKeys = [
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDs+LyhedR8+3W2xjQglnL9ZQMkpA/69rE9nyPptcj4a hal@arch"
-          ];
           hostKeys = [
             "/etc/nixos/secrets/ssh_host_ed25519_key"
           ];
@@ -63,14 +60,14 @@
   };
 
   networking = {
-    useDHCP = false;
+    useDHCP = true;
     useNetworkd = true;
     firewall = {
       enable = true;
       autoLoadConntrackHelpers = false; # Incompatible with new kernels
       logRefusedConnections = false;
       rejectPackets = false;
-      extraCommands = '' 
+      extraCommands = ''
 	# ICMP limitations
 
 	# Block uncommon ICMP types
@@ -102,16 +99,19 @@
 	iptables -A INPUT -p tcp --tcp-flags SYN,FIN SYN,FIN -j DROP
       '';
       allowedTCPPorts = [
-        80 
+        80
         443
+        # To be documented
         3478
         8001
         8082
         6667
         6697
         8167
+
+        # Replay server
         15000
-	# Kubernetes
+        # Kubernetes
         6443
       ];
       allowedUDPPorts = [ # Http3 requires UDP, may be missing things
@@ -123,15 +123,13 @@
     };
   };
 
-  
-  services.resolved.dnssec = "false";
-  
-  systemd.network.wait-online.anyInterface = true;
-  
+
+  services.resolved.settings.Resolve.DNSSEC = "false";
+
   time.timeZone = "UTC";
 
   environment.systemPackages = with pkgs; [
-    wget vim ripgrep atool git pv docker-compose htop nano curl bzip2 zstd (python3.withPackages(ps: with ps; [ PyGithub click zstandard ])) pipenv
+    wget vim ripgrep atool git pv docker-compose k9s nethogs htop nano curl bzip2 zstd (python3.withPackages(ps: with ps; [ pygithub click zstandard ])) pipenv
   ];
 
   services = {
@@ -143,11 +141,7 @@
       "ntp2.hetzner.com"
       "ntp3.hetzner.net"
     ];
-    journald = {
-      extraConfig = ''
-        SystemMaxUse=2G
-      '';
-    };
+    journald.settings.Journal.SystemMaxUse = "2G";
     zfs = { # Not all our servers may have zfs
       autoScrub = {
         enable = true;
@@ -173,7 +167,7 @@
 
   virtualisation = {
     docker = {
-      enable = true;
+      enable = false;
       liveRestore = true; # false = daemon stop will stop all containers
       storageDriver = "overlay2";
       logDriver = "journald";
@@ -194,7 +188,6 @@
       enable = true;
       newSession = true;
     };
-    command-not-found.enable = true;
     zsh = {
       enable = true;
       autosuggestions.enable = true;

@@ -51,7 +51,6 @@
   # SMB Share is called "backup", subfolders can be mounted to use a server for more than one purpose
   # https://docs.hetzner.com/robot/storage-box/access/access-samba-cifs
   fileSystems."/opt/faf/backups" = {
-    device = "//u280176.your-storagebox.de/backup";
     fsType = "cifs";
     options = let
         automount_opts = "_netdev,x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.device-timeout=5s,x-systemd.mount-timeout=5s,seal,uid=1002,gid=1000";
@@ -59,7 +58,6 @@
   };
 
   fileSystems."/opt/faf/data/content/replays-old" = {
-    device = "//u308453.your-storagebox.de/backup/replays";
     fsType = "cifs";
     options = let
         automount_opts = "_netdev,x-systemd.idle-timeout=60,x-systemd.device-timeout=5s,x-systemd.mount-timeout=20s,uid=1002,gid=1000";
@@ -67,7 +65,6 @@
   };
 
   fileSystems."/mnt/storagebox-bx11" = {
-    device = "//u308453.your-storagebox.de/backup";
     fsType = "cifs";
     options = let
         automount_opts = "_netdev,x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.device-timeout=5s,x-systemd.mount-timeout=5s";

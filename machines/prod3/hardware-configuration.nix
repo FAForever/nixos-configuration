@@ -28,15 +28,15 @@
       fsType = "vfat";
     };
 
-  fileSystems."/var/lib/docker" =
-    { device = "/dev/zvol/tank/nixos/docker";
-      fsType = "ext4";
-    };
+  #fileSystems."/var/lib/docker" =
+  #  { device = "/dev/zvol/tank/nixos/docker";
+  #    fsType = "ext4";
+  #  };
 
-  fileSystems."/var/lib/rancher" =
-    { device = "/dev/zvol/tank/nixos/rancher";
-      fsType = "ext4";
-    };
+  #fileSystems."/var/lib/rancher" =
+  #  { device = "/dev/zvol/tank/nixos/rancher";
+  #    fsType = "ext4";
+  #  };
 
   fileSystems."/opt/faf" =
     { device = "tank/faf";
@@ -92,23 +92,12 @@
     # SMB Share is called "backup", subfolders can be mounted to use a server for more than one purpose
   # https://docs.hetzner.com/robot/storage-box/access/access-samba-cifs
   fileSystems."/opt/faf/backups" = {
-    device = "//u280176.your-storagebox.de/backup";
     fsType = "cifs";
     options = let
         automount_opts = "_netdev,x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.mount-timeout=5s,seal,uid=1002,gid=1000,vers=3.0";
       in ["${automount_opts},credentials=/etc/nixos/secrets/bx10-secrets"];
   };
 
-  fileSystems."/opt/faf/data/replays-old" = {
-    device = "//u308453.your-storagebox.de/backup/replays";
-    fsType = "cifs";
-    options = let
-        automount_opts = "_netdev,x-systemd.idle-timeout=60,x-systemd.mount-timeout=20s,seal,uid=1002,gid=1000,vers=3.0";
-      in ["${automount_opts},credentials=/etc/nixos/secrets/bx11-secrets"];
-  };
-
-
-  # TODO: Generate mounts using Nix :) ChatGPT 4  
   swapDevices = [ ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";

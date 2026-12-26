@@ -19,18 +19,6 @@
     hostId = "4e98920b"; # 8 char id used by zfs
   };
 
-  systemd.network = {
-    networks."ens3".extraConfig = ''
-      [Match]
-      Name = ens3
-
-      [Network]
-      DHCP=ipv4
-      Address = 2a01:4f9:c010:7419::/64
-      Gateway = fe80::1
-    '';
-  };
-
   services = {
     udev.extraRules = ''
       ACTION=="add|change", KERNEL=="sda", ATTR{queue/scheduler}="none"
