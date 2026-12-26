@@ -129,7 +129,7 @@
   time.timeZone = "UTC";
 
   environment.systemPackages = with pkgs; [
-    wget vim ripgrep atool git pv k9s nethogs htop nano curl bzip2 zstd (python3.withPackages(ps: with ps; [ pygithub click zstandard ])) pipenv
+    wget vim ripgrep atool git pv k9s nethogs htop nano curl bzip2 zstd (python3.withPackages(ps: with ps; [ pygithub click zstandard ]))
   ];
 
   services = {
@@ -203,27 +203,6 @@
       automatic = true;
       dates = "monthly";
       options = "--delete-older-than 60d";
-    };
-  };
-
-  systemd.services = {
-    db-backup = {
-      serviceConfig = {
-        # Needs to run as root because of ZFS utilization
-        # Script needs to chown all results to faforever user
-        ExecStart = "/bin/sh -c /opt/faf/scripts/backup-faf-db.sh";
-      };
-      path = [ pkgs.bash pkgs.zfs pkgs.zstd pkgs.python3 pkgs.pipenv ];
-    };
-  };
-
-  systemd.timers = {
-    db-backup = {
-      timerConfig = {
-        Unit = "db-backup.service";
-        OnCalendar = "2:00:00";
-      };
-      wantedBy = [ "timers.target" ];
     };
   };
 

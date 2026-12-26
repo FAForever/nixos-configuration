@@ -4,6 +4,7 @@
   imports =
     [
       ./hardware-configuration.nix
+      ./db-backup.nix
     ];
 
 
