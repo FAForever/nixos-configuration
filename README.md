@@ -61,3 +61,11 @@ to a private, per-run CIFS mount. It needs the local Storage Box credential
 file, a running database pod and room for a new compressed dump before
 rotation. It keeps seven dated dumps and leaves the old numbered directories
 alone. Verify capacity and restore a dump in isolation before relying on it.
+
+## Public CI
+
+Run `bash ci/check-nixos.sh` to check the committed public tree. The check
+parses the Nix files and evaluates both active systems with disposable
+inputs in a temporary directory. It does not read the private submodule,
+build a system or activate anything. Check the actual private configuration
+on the target host before deployment.
