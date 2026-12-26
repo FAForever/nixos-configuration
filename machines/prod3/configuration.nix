@@ -4,6 +4,11 @@
   imports =
     [
       ./hardware-configuration.nix
+      (import ../../common/vswitch.nix {
+        id = 4001;
+        interface = "enp6s0";
+        prefix = "10.1";
+      })
       ./db-backup.nix
     ];
 

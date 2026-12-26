@@ -4,6 +4,11 @@
   imports =
     [
       ./hardware-configuration.nix
+      (import ../../common/vswitch.nix {
+        id = 4000;
+        interface = "eth0";
+        prefix = "10.0";
+      })
     ];
 
   # Use GRUB2 as the boot loader.
@@ -33,6 +38,14 @@
     hostName = "faftest2";
     hostId = "faf2f4f5";
     usePredictableInterfaceNames = false;
+  };
+
+  services.k3s = {
+    enable = true;
+    extraFlags = let
+      external = (builtins.head config.networking.interfaces.eth0.ipv4.addresses).address;
+      internal = (builtins.head config.networking.interfaces.vlan4000.ipv4.addresses).address;
+    in "--disable traefik --node-ip ${internal} --node-external-ip ${external} --flannel-iface vlan4000 --flannel-backend=vxlan";
   };
 
   # Preserve the defaults of the installed generation across the upgrade.
