@@ -10,14 +10,21 @@ The private repository contains the two machines' network settings, SSH
 allowlists and private storage addresses. Keep its history private. Never
 publish the preservation branches or the old private repository archives.
 
-For a new installation, check out the parent repository at `/etc/nixos`
-without recursion. Provision the private repository at `/etc/nixos/secrets`
-and check out the revision pinned by the parent. The submodule URL points
-to this local repository so Nix can read the pin without GitHub access.
-Distribute private commits to both hosts before updating the parent pin.
-While the repositories have no shared remote for these commits, transfer
-them over SSH using Git bundles. Never use a recursive public checkout to
-provision the private modules.
+For a fresh checkout, use an account with read access to both repositories.
+Clone only `main` in the private repository. The submodule URL in
+`.gitmodules` points to the host's local checkout so that Nix can evaluate
+the pinned revision without authenticating to GitHub during a rebuild.
+
+```sh
+umask 077
+git clone --branch main --single-branch --no-recurse-submodules \
+  https://github.com/FAForever/nixos-configuration.git /etc/nixos
+cd /etc/nixos
+git clone --branch main --single-branch --no-tags \
+  git@github.com:FAForever/nixos-configuration-secrets.git secrets
+git submodule init -- secrets
+git submodule update --no-fetch --checkout -- secrets
+```
 
 The initrd SSH host key and Storage Box credentials are separate, ignored
 runtime files under `/etc/nixos/secrets`. Provision those files separately
@@ -25,14 +32,22 @@ on their own host. Never copy them between hosts or add them to Git.
 
 ## Deployment
 
-Check both repositories for local changes before updating. Advance the
-parent with a fast-forward, then select the matching private revision.
+Publish any private module changes to private `main` before committing
+the new submodule pin in the parent. Check both worktrees for local changes.
+On a host with GitHub access, fetch the private objects before advancing
+the public checkout. Use the same sequence on test and then production.
 
 ```sh
 cd /etc/nixos
+git -C secrets fetch --no-tags origin main
+git pull --no-recurse-submodules --ff-only origin main
 git submodule update --no-fetch --checkout -- secrets
+git submodule status
 nixos-rebuild build --flake .
 ```
+
+On hosts without GitHub access, transfer both `main` branches using Git
+bundles over SSH, then select the same submodule pin before building.
 
 To activate an approved revision, run `nixos-rebuild switch --flake /etc/nixos`
 as root on that host. Verify test first. A Git checkout alone changes neither
