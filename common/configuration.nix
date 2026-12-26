@@ -129,7 +129,7 @@
   time.timeZone = "UTC";
 
   environment.systemPackages = with pkgs; [
-    wget vim ripgrep atool git pv docker-compose k9s nethogs htop nano curl bzip2 zstd (python3.withPackages(ps: with ps; [ pygithub click zstandard ])) pipenv
+    wget vim ripgrep atool git pv k9s nethogs htop nano curl bzip2 zstd (python3.withPackages(ps: with ps; [ pygithub click zstandard ])) pipenv
   ];
 
   services = {
@@ -165,24 +165,6 @@
     };
   };
 
-  virtualisation = {
-    docker = {
-      enable = false;
-      liveRestore = true; # false = daemon stop will stop all containers
-      storageDriver = "overlay2";
-      logDriver = "journald";
-      autoPrune = {
-        enable = true;
-        flags = [ "-a" ];
-      };
-    };
-  };
-
-  # Attempt at preventing Docker from starting before external replays are mounted
-  systemd.services.docker = {
-    after = [ "opt-faf-data-content-replays\x2dold.mount" ];
-  };
-
   programs = {
     tmux = {
       enable = true;
@@ -193,7 +175,6 @@
       autosuggestions.enable = true;
       interactiveShellInit = ''
         source ${pkgs.grml-zsh-config}/etc/zsh/zshrc
-        alias faf='docker-compose --compatibility --project-directory /opt/faf -f /opt/faf/docker-compose.yml -f /opt/faf/faf-extra.yml -f /opt/faf/monitoring.yml'
       '';
       promptInit = "";
     };
@@ -211,7 +192,6 @@
 
     users.faforever = {
       isNormalUser = true;
-      extraGroups = [ "docker" ];
       group = "faforever";
       uid = 1000;
     };
@@ -235,14 +215,6 @@
       };
       path = [ pkgs.bash pkgs.zfs pkgs.zstd pkgs.python3 pkgs.pipenv ];
     };
-    update-leaderboard-inactives = {
-      serviceConfig = {
-        ExecStart = "/bin/sh -c /opt/faf/scripts/scheduled-leaderboard-purge.sh";
-        User = "faforever";
-        Group = "faforever";
-      };
-      path = [ pkgs.bash pkgs.docker ];
-    };
   };
 
   systemd.timers = {
@@ -250,13 +222,6 @@
       timerConfig = {
         Unit = "db-backup.service";
         OnCalendar = "2:00:00";
-      };
-      wantedBy = [ "timers.target" ];
-    };
-    update-leaderboard-inactives = {
-      timerConfig = {
-        Unit = "update-leaderboard-inactives.service";
-        OnCalendar = "3:00:00";
       };
       wantedBy = [ "timers.target" ];
     };

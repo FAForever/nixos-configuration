@@ -12,8 +12,6 @@
 
   networking.firewall.enable = lib.mkForce false;
 
-  #virtualisation.docker.enable = lib.mkForce false;
-
   boot.loader.grub = {
     enable = true;
     efiSupport = true;

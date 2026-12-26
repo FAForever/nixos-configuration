@@ -28,18 +28,6 @@
       fsType = "vfat";
     };
 
-
-  # No longer needed!
-  # ZFS supports overlayfs now!
-  #fileSystems."/var/lib/docker" =
-  #  { device = "/dev/zvol/tank/nixos/docker";
-  #    fsType = "ext4";
-  #  };
-  #fileSystems."/var/lib/rancher" =
-  #  { device = "/dev/zvol/tank/nixos/rancher";
-  #    fsType = "ext4";
-  #  };
-
   fileSystems."/opt/faf" =
     { device = "tank/faf";
       fsType = "zfs";
