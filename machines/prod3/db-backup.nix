@@ -8,8 +8,9 @@
 
   systemd.services.db-backup = {
     description = "Back up the K3s MariaDB databases to the Storage Box";
+    wants = [ "network-online.target" ];
     after = [ "network-online.target" "k3s.service" ];
-    path = [ config.services.k3s.package pkgs.coreutils pkgs.zstd pkgs.cifs-utils ];
+    path = [ config.services.k3s.package pkgs.coreutils pkgs.gnugrep pkgs.zstd pkgs.cifs-utils ];
     serviceConfig = {
       Type = "oneshot";
       PrivateMounts = true;
@@ -33,7 +34,8 @@
         exec mariadb-dump --user=root --single-transaction --quick --hex-blob \
           --routines --events --triggers --all-databases
       ' | zstd -T2 -c > "$tmp"
-      zstd -t "$tmp"
+      # Decompress to check the frame checksum and reject empty/truncated SQL.
+      zstd -dc "$tmp" | tail -n 1 | grep -q '^-- Dump completed on '
       mv -f -- "$tmp" "mariadb-$(date -u +%F).sql.zst"
       trap - EXIT
 
