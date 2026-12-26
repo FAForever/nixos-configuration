@@ -14,6 +14,7 @@
         modules = [
           srvos.nixosModules.server
           ./common/configuration.nix
+          ./secrets/users.nix
           (./machines + "/${machine}/configuration.nix")
           (./secrets + "/${name}.nix")
         ];
