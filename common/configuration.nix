@@ -109,8 +109,6 @@
         6697
         8167
 
-        # Replay server
-        15000
         # Kubernetes
         6443
       ];

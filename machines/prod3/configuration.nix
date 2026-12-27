@@ -108,7 +108,6 @@
   networking.hostName = "fafprod3";
   networking.hostId = "f4f4f4f4";
 
-  networking.firewall.allowedTCPPorts = [ 8443 ]; # Traefik
   systemd.network.wait-online.anyInterface = true;
 
   system.stateVersion = "24.05";
